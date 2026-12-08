@@ -28,8 +28,13 @@ Orbbec RGB-D → target_localizer_node → /red_block/target_base
 source /opt/ros/humble/setup.bash
 colcon build --packages-select red_block_grasp_ros2
 source install/setup.bash
+if ! ros2 pkg prefix red_block_grasp_ros2 >/dev/null 2>&1; then
+  export AMENT_PREFIX_PATH="$PWD/install/red_block_grasp_ros2${AMENT_PREFIX_PATH:+:$AMENT_PREFIX_PATH}"
+fi
 ros2 launch red_block_grasp_ros2 visual_servo_task.launch.py --show-args
 ```
+
+当前包清单重复声明了部分依赖，colcon 可能按普通 Python 包构建。若 ROS 2 未自动发现包，上面的命令会在当前终端加载包的安装前缀。
 
 硬件联调时，先连接相机与机械臂并确认串口、手眼外参和工作空间。以下入口启动后机械臂可能移动。
 
